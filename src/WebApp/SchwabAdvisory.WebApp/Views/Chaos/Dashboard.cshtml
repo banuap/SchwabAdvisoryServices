@@ -1,0 +1,800 @@
+@{
+    ViewData["Title"] = "Chaos Engineering Studio";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-flask"></i> Chaos Engineering Studio
+                    </h1>
+                    <p class="mb-0">Test system resilience with controlled chaos experiments</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <!-- Left Column - Information, Health, and History -->
+        <div class="col-lg-8">
+            <!-- How It Works Section -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-info-circle"></i> How Chaos Experiments Work</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="experiment-flow">
+                                <div class="step-item">
+                                    <div class="step-number">1</div>
+                                    <div class="step-content">
+                                        <h6>Experiment Initiation</h6>
+                                        <p class="text-muted mb-0">Click an experiment button to start testing a specific resilience pattern</p>
+                                    </div>
+                                </div>
+                                <div class="step-arrow"><i class="fas fa-arrow-down"></i></div>
+                                
+                                <div class="step-item">
+                                    <div class="step-number">2</div>
+                                    <div class="step-content">
+                                        <h6>Chaos Injection</h6>
+                                        <p class="text-muted mb-0">System introduces controlled failures, delays, or load to your services</p>
+                                    </div>
+                                </div>
+                                <div class="step-arrow"><i class="fas fa-arrow-down"></i></div>
+                                
+                                <div class="step-item">
+                                    <div class="step-number">3</div>
+                                    <div class="step-content">
+                                        <h6>Request Execution</h6>
+                                        <p class="text-muted mb-0">20 requests sent to Account & Portfolio services with chaos conditions applied</p>
+                                    </div>
+                                </div>
+                                <div class="step-arrow"><i class="fas fa-arrow-down"></i></div>
+                                
+                                <div class="step-item">
+                                    <div class="step-number">4</div>
+                                    <div class="step-content">
+                                        <h6>Real-time Monitoring</h6>
+                                        <p class="text-muted mb-0">Observe success rates, response times, and system behavior under stress</p>
+                                    </div>
+                                </div>
+                                <div class="step-arrow"><i class="fas fa-arrow-down"></i></div>
+                                
+                                <div class="step-item">
+                                    <div class="step-number">5</div>
+                                    <div class="step-content">
+                                        <h6>Results Analysis</h6>
+                                        <p class="text-muted mb-0">Review experiment results to identify resilience gaps and improvements</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="experiment-types-info">
+                                <h6>Experiment Types</h6>
+                                <div class="info-item">
+                                    <div class="info-icon bg-warning"><i class="fas fa-clock"></i></div>
+                                    <div>
+                                        <strong>Latency Injection</strong>
+                                        <small class="d-block text-muted">Tests timeout handling by adding 500-2000ms delays to 30% of requests</small>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon bg-danger"><i class="fas fa-exclamation-triangle"></i></div>
+                                    <div>
+                                        <strong>Fault Injection</strong>
+                                        <small class="d-block text-muted">Simulates service failures by throwing exceptions on 20% of requests</small>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-icon bg-success"><i class="fas fa-tachometer-alt"></i></div>
+                                    <div>
+                                        <strong>Load Test</strong>
+                                        <small class="d-block text-muted">Tests performance under concurrent load without artificial failures</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Resilience Patterns Section -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="resilience-patterns-info">
+                                <h6><i class="fas fa-shield-alt"></i> Built-in Resilience Patterns (Polly & Simmy)</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="pattern-item">
+                                            <div class="pattern-icon bg-primary"><i class="fas fa-redo"></i></div>
+                                            <div>
+                                                <strong>Retry Policy</strong>
+                                                <small class="d-block text-muted">3 retries with exponential backoff (2s, 4s, 8s)</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="pattern-item">
+                                            <div class="pattern-icon bg-danger"><i class="fas fa-power-off"></i></div>
+                                            <div>
+                                                <strong>Circuit Breaker</strong>
+                                                <small class="d-block text-muted">Opens after 3 failures, stays open for 30 seconds</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="pattern-item">
+                                            <div class="pattern-icon bg-warning"><i class="fas fa-stopwatch"></i></div>
+                                            <div>
+                                                <strong>Timeout Policy</strong>
+                                                <small class="d-block text-muted">10-second timeout per request with graceful handling</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="alert alert-info mb-0">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <strong>Microservice Communication:</strong> PortfolioService calls AccountService with automatic Polly resilience policies. 
+                                        Chaos conditions test how well these patterns handle real-world failures.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Health Status -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-heartbeat"></i> Service Health</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center p-3 border rounded">
+                                <div>
+                                    <strong>Account Service</strong>
+                                    <small class="d-block text-muted">Port 9090</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-secondary" id="account-status">Checking...</span>
+                                    <small class="d-block" id="account-response">-- ms</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center p-3 border rounded">
+                                <div>
+                                    <strong>Portfolio Service</strong>
+                                    <small class="d-block text-muted">Port 9091</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-secondary" id="portfolio-status">Checking...</span>
+                                    <small class="d-block" id="portfolio-response">-- ms</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Experiment History -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5><i class="fas fa-history"></i> Experiment History</h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="refreshHistory()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Started</th>
+                                    <th>Duration</th>
+                                    <th>Requests</th>
+                                    <th>Success Rate</th>
+                                    <th>Avg Response</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">
+                                        <i class="fas fa-info-circle me-2"></i>No experiments run yet. Start your first experiment!
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Chaos Experiments -->
+        <div class="col-lg-4">
+            <!-- Chaos Experiments -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-vial"></i> Chaos Experiments</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <div class="card border-warning">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                                    <h6>Latency Injection</h6>
+                                    <p class="text-muted small">Adds random delays to test timeout handling</p>
+                                    <button class="btn btn-warning btn-sm" id="latency-btn" onclick="startExperiment('latency')">
+                                        <i class="fas fa-play me-1"></i>Run Latency Test
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <div class="card border-danger">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-exclamation-triangle fa-2x text-danger mb-2"></i>
+                                    <h6>Fault Injection</h6>
+                                    <p class="text-muted small">Simulates random failures and exceptions</p>
+                                    <button class="btn btn-danger btn-sm" id="fault-btn" onclick="startExperiment('fault')">
+                                        <i class="fas fa-play me-1"></i>Run Fault Test
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <div class="card border-success">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-tachometer-alt fa-2x text-success mb-2"></i>
+                                    <h6>Load Test</h6>
+                                    <p class="text-muted small">Tests system under concurrent load</p>
+                                    <button class="btn btn-success btn-sm" id="load-btn" onclick="startExperiment('load')">
+                                        <i class="fas fa-play me-1"></i>Run Load Test
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Experiment Results (Full Width) -->
+    <div class="row mt-4" id="experiment-results" style="display: none;">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5><i class="fas fa-chart-line"></i> Experiment in Progress</h5>
+                    <div>
+                        <span id="experiment-type" class="badge bg-primary"></span>
+                        <span id="experiment-duration" class="ms-2">0s</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Real-time Metrics Cards -->
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h2 id="request-count" class="text-primary">0</h2>
+                                <small class="text-muted">Requests</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h2 id="success-rate" class="text-success">0%</h2>
+                                <small class="text-muted">Success Rate</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h2 id="avg-response" class="text-info">0ms</h2>
+                                <small class="text-muted">Avg Response</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h2 id="experiment-status" class="text-warning">Running</h2>
+                                <small class="text-muted">Status</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress mt-3">
+                        <div id="progress-bar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    
+                    <!-- Live Updates Log -->
+                    <div class="mt-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Live Updates:</h6>
+                                <div id="live-updates" class="border rounded p-2" style="height: 200px; overflow-y: auto; background-color: #f8f9fa;">
+                                    <small class="text-muted">Experiment will start shortly...</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-shield-alt"></i> Resilience Events (Polly in Action):</h6>
+                                <div id="resilience-events" class="border rounded p-2" style="height: 200px; overflow-y: auto; background-color: #fff3cd;">
+                                    <small class="text-muted">Waiting for resilience events...</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentExperiment = null;
+let updateInterval = null;
+
+async function checkServiceHealth() {
+    try {
+        const response = await fetch('/Chaos/health');
+        if (response.ok) {
+            const health = await response.json();
+            updateServiceStatus('account', health.accountService);
+            updateServiceStatus('portfolio', health.portfolioService);
+        } else {
+            console.warn('Failed to check service health');
+        }
+    } catch (error) {
+        console.error('Error checking service health:', error);
+        updateServiceStatus('account', { status: 'Unknown', responseTime: 0 });
+        updateServiceStatus('portfolio', { status: 'Unknown', responseTime: 0 });
+    }
+}
+
+function updateServiceStatus(service, serviceHealth) {
+    const statusElement = document.getElementById(`${service}-status`);
+    const responseElement = document.getElementById(`${service}-response`);
+    
+    if (statusElement && responseElement) {
+        const status = serviceHealth?.status || 'Unknown';
+        const responseTime = serviceHealth?.responseTime || 0;
+        
+        statusElement.textContent = status;
+        statusElement.className = `badge ${status === 'Healthy' ? 'bg-success' : status === 'Unhealthy' ? 'bg-danger' : 'bg-secondary'}`;
+        responseElement.textContent = `${responseTime} ms`;
+    }
+}
+
+async function refreshHistory() {
+    try {
+        const response = await fetch('/Chaos/experiment-history');
+        if (response.ok) {
+            const history = await response.json();
+            updateHistoryTable(history);
+        } else {
+            console.warn('Failed to fetch experiment history');
+        }
+    } catch (error) {
+        console.error('Error fetching experiment history:', error);
+    }
+}
+
+function updateHistoryTable(history) {
+    const tbody = document.getElementById('history-table-body');
+    if (!tbody) return;
+    
+    if (history.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="text-center text-muted">
+                    <i class="fas fa-info-circle me-2"></i>No experiments run yet. Start your first experiment!
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = history.map(exp => {
+        const duration = Math.round((new Date(exp.endTime) - new Date(exp.startTime)) / 1000);
+        const successRate = exp.requestCount > 0 ? Math.round((exp.successCount / exp.requestCount) * 100) : 0;
+        const avgResponse = exp.requestCount > 0 ? Math.round(exp.totalResponseTime / exp.requestCount) : 0;
+        const startTime = new Date(exp.startTime).toLocaleString();
+        
+        const statusClass = exp.status === 'completed' ? 'success' : exp.status === 'failed' ? 'danger' : 'warning';
+        const typeClass = exp.type === 'latency' ? 'warning' : exp.type === 'fault' ? 'danger' : 'success';
+        
+        return `
+            <tr>
+                <td><code>${exp.id}</code></td>
+                <td><span class="badge bg-${typeClass}">${exp.type}</span></td>
+                <td><span class="badge bg-${statusClass}">${exp.status}</span></td>
+                <td><small>${startTime}</small></td>
+                <td>${duration}s</td>
+                <td>${exp.requestCount}</td>
+                <td>${successRate}%</td>
+                <td>${avgResponse}ms</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+async function startExperiment(experimentType) {
+    if (currentExperiment) {
+        alert('An experiment is already running!');
+        return;
+    }
+
+    try {
+        console.log('Starting experiment:', experimentType);
+        
+        // Disable all buttons
+        document.querySelectorAll('button[id$="-btn"]').forEach(btn => btn.disabled = true);
+
+        const response = await fetch('/Chaos/StartExperiment', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ experimentType })
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const result = await response.json();
+        console.log('Experiment started:', result);
+        
+        currentExperiment = {
+            id: result.experimentId,
+            type: experimentType,
+            startTime: Date.now()
+        };
+        
+        showExperimentResults();
+        startPolling();
+        addUpdate(`Started ${experimentType} experiment (ID: ${result.experimentId})`);
+        
+    } catch (error) {
+        console.error('Error starting experiment:', error);
+        alert('Failed to start experiment: ' + error.message);
+        resetExperimentUI();
+    }
+}
+
+function showExperimentResults() {
+    document.getElementById('experiment-results').style.display = 'block';
+    document.getElementById('experiment-type').textContent = currentExperiment.type.toUpperCase();
+    document.getElementById('experiment-status').textContent = 'Running';
+    document.getElementById('live-updates').innerHTML = '';
+}
+
+function startPolling() {
+    updateInterval = setInterval(() => {
+        pollExperimentStatus();
+        pollResilienceEvents();
+        updateDuration();
+    }, 2000); // Poll every 2 seconds
+}
+
+async function pollExperimentStatus() {
+    try {
+        const response = await fetch(`/Chaos/status/${currentExperiment.id}`);
+        
+        if (response.ok) {
+            const data = await response.json();
+            console.log('Experiment status:', data);
+            updateExperimentDisplay(data);
+            
+            if (data.status === 'completed' || data.status === 'failed') {
+                completeExperiment(data);
+            }
+        } else {
+            addUpdate('Error: Failed to get experiment status');
+        }
+    } catch (error) {
+        console.error('Error polling experiment:', error);
+        addUpdate('Error: ' + error.message);
+    }
+}
+
+async function pollResilienceEvents() {
+    try {
+        const response = await fetch('/Chaos/resilience-events');
+        
+        if (response.ok) {
+            const events = await response.json();
+            updateResilienceEventsDisplay(events);
+        }
+    } catch (error) {
+        console.error('Error polling resilience events:', error);
+    }
+}
+
+function updateExperimentDisplay(data) {
+    document.getElementById('request-count').textContent = data.requestCount || 0;
+    document.getElementById('success-rate').textContent = `${Math.round(data.successRate || 0)}%`;
+    document.getElementById('avg-response').textContent = `${Math.round(data.avgResponseTime || 0)}ms`;
+    
+    // Update progress (assume 20 total requests)
+    const progress = Math.min(((data.requestCount || 0) / 20) * 100, 100);
+    document.getElementById('progress-bar').style.width = `${progress}%`;
+    
+    if (data.requestCount > 0) {
+        addUpdate(`Progress: ${data.requestCount}/20 requests, ${Math.round(data.successRate || 0)}% success rate, ${Math.round(data.avgResponseTime || 0)}ms avg response`);
+    }
+}
+
+function updateResilienceEventsDisplay(events) {
+    const eventsContainer = document.getElementById('resilience-events');
+    if (!eventsContainer) return;
+    
+    if (events.length === 0) {
+        eventsContainer.innerHTML = '<small class="text-muted">No resilience events yet...</small>';
+        return;
+    }
+    
+    // Clear and update with new events
+    eventsContainer.innerHTML = '';
+    
+    events.slice(0, 15).forEach(event => {
+        const eventDiv = document.createElement('div');
+        const timestamp = new Date(event.timestamp).toLocaleTimeString();
+        
+        let iconClass = 'fas fa-info-circle';
+        let colorClass = 'text-info';
+        
+        if (event.type === 'Retry') {
+            iconClass = 'fas fa-redo';
+            colorClass = 'text-warning';
+        } else if (event.type === 'CircuitBreaker') {
+            iconClass = 'fas fa-power-off';
+            colorClass = 'text-danger';
+        }
+        
+        eventDiv.innerHTML = `
+            <div class="d-flex align-items-start mb-2">
+                <i class="${iconClass} ${colorClass} me-2 mt-1"></i>
+                <div>
+                    <small class="fw-bold">[${timestamp}] ${event.type}</small>
+                    <div class="text-muted" style="font-size: 0.8rem;">${event.message}</div>
+                </div>
+            </div>
+        `;
+        
+        eventsContainer.appendChild(eventDiv);
+    });
+    
+    eventsContainer.scrollTop = 0; // Scroll to top to show latest events
+}
+
+function updateDuration() {
+    if (currentExperiment) {
+        const duration = Math.floor((Date.now() - currentExperiment.startTime) / 1000);
+        document.getElementById('experiment-duration').textContent = `${duration}s`;
+    }
+}
+
+function completeExperiment(data) {
+    clearInterval(updateInterval);
+    
+    document.getElementById('experiment-status').textContent = (data.status || 'completed').toUpperCase();
+    document.getElementById('experiment-status').className = `text-${data.status === 'completed' ? 'success' : 'danger'}`;
+    
+    addUpdate(`Experiment ${data.status || 'completed'}! Final results: ${data.requestCount || 0} requests, ${Math.round(data.successRate || 0)}% success rate, ${Math.round(data.avgResponseTime || 0)}ms avg response time`);
+    
+    // Refresh history after experiment completes
+    setTimeout(() => {
+        refreshHistory();
+        resetExperimentUI();
+    }, 3000);
+}
+
+function addUpdate(message) {
+    const updatesContainer = document.getElementById('live-updates');
+    const timestamp = new Date().toLocaleTimeString();
+    const update = document.createElement('div');
+    update.innerHTML = `<small>[${timestamp}] ${message}</small>`;
+    updatesContainer.appendChild(update);
+    updatesContainer.scrollTop = updatesContainer.scrollHeight;
+}
+
+function resetExperimentUI() {
+    currentExperiment = null;
+    clearInterval(updateInterval);
+    
+    document.getElementById('experiment-results').style.display = 'none';
+    document.querySelectorAll('button[id$="-btn"]').forEach(btn => btn.disabled = false);
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('Chaos Studio initialized');
+    checkServiceHealth();
+    refreshHistory();
+    
+    // Check service health every 30 seconds
+    setInterval(checkServiceHealth, 30000);
+    
+    // Refresh history every 60 seconds
+    setInterval(refreshHistory, 60000);
+});
+</script>
+
+<style>
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+}
+
+#live-updates {
+    font-family: 'Courier New', monospace;
+    font-size: 0.875rem;
+}
+
+.progress {
+    height: 10px;
+}
+
+.experiment-flow {
+    position: relative;
+    padding-left: 2rem;
+    padding-bottom: 2rem;
+}
+
+.step-item {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.step-number {
+    position: absolute;
+    left: -2rem;
+    top: 0;
+    background-color: #007bff;
+    color: white;
+    border-radius: 50%;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.step-content {
+    padding-left: 2.5rem;
+}
+
+.step-arrow {
+    position: absolute;
+    left: -1.5rem;
+    top: 1rem;
+    font-size: 1.5rem;
+    color: #007bff;
+}
+
+.experiment-types-info {
+    background-color: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid #dee2e6;
+}
+
+.info-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    gap: 0.75rem;
+}
+
+.info-item:last-child {
+    margin-bottom: 0;
+}
+
+.info-icon {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.375rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.info-icon i {
+    font-size: 1.1rem;
+}
+
+.resilience-patterns-info {
+    background-color: #e9ecef;
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid #dee2e6;
+}
+
+.pattern-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.pattern-item:last-child {
+    margin-bottom: 0;
+}
+
+.pattern-icon {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.375rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+}
+
+/* Custom styles for the experiment history table */
+.table {
+    font-size: 0.875rem;
+}
+
+.table th, .table td {
+    vertical-align: middle;
+}
+
+.table-light {
+    background-color: #f8f9fa;
+}
+
+.sticky-top {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.border {
+    border-width: 1px;
+}
+
+.rounded {
+    border-radius: 0.375rem;
+}
+
+.text-warning {
+    color: #856404 !important;
+}
+
+.text-danger {
+    color: #721c24 !important;
+}
+
+.text-success {
+    color: #155724 !important;
+}
+
+.bg-warning {
+    background-color: #fff3cd !important;
+}
+
+.bg-danger {
+    background-color: #f8d7da !important;
+}
+
+.bg-success {
+    background-color: #d4edda !important;
+}
+</style>

@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    
+    <style>
+        /* Chaos Studio Styles */
+        .chaos-studio-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px 0;
+        }
+        
+        .chaos-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            padding: 30px;
+            color: white;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-left h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .header-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+        
+        .header-badges {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .enterprise-badge, .version-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .system-status {
+            text-align: right;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-dot.healthy {
+            background: #28a745;
+            box-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+        }
+        
+        .executive-summary {
+            margin-bottom: 40px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .summary-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .summary-icon {
+            font-size: 2.5rem;
+            margin-right: 20px;
+            color: #667eea;
+        }
+        
+        .score-display {
+            display: flex;
+            align-items: baseline;
+            margin: 10px 0;
+        }
+        
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .score-unit {
+            font-size: 1rem;
+            color: #666;
+            margin-left: 5px;
+        }
+        
+        .score-trend {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .quick-start-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-header h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .section-description {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .quick-start-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .step {
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .services-dashboard, .experiments-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .services-grid, .experiments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .service-card, .experiment-card {
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .service-card:hover, .experiment-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .service-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .service-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            color: #667eea;
+        }
+        
+        .status-badge {
+            display: flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-badge.healthy {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+        
+        .experiment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .experiment-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .experiment-icon.latency {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+        }
+        
+        .experiment-icon.fault {
+            background: linear-gradient(135deg, #dc3545, #e91e63);
+        }
+        
+        .experiment-icon.circuit {
+            background: linear-gradient(135deg, #17a2b8, #007bff);
+        }
+        
+        .experiment-icon.load {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+        
+        .experiment-difficulty {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .experiment-difficulty.easy {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+        
+        .experiment-difficulty.medium {
+            background: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+        
+        .experiment-difficulty.advanced {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+        
+        .experiment-btn {
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .results-dashboard {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f8f9fa;
+        }
+        
+        .live-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .metric-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .metric-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .progress {
+            height: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+        
+        .milestone-indicators {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .milestone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .milestone-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #dee2e6;
+            margin-bottom: 5px;
+        }
+        
+        .milestone-dot.active {
+            background: #667eea;
+        }
+        
+        .history-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .no-data td {
+            padding: 40px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .experiment-explanation {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .event-log {
+            margin-top: 30px;
+        }
+        
+        .log-container {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .log-entry {
+            color: #fff;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .log-timestamp {
+            color: #6c757d;
+        }
+        
+        .log-level {
+            color: #28a745;
+            font-weight: 600;
+        }
+        
+        .log-message {
+            color: #fff;
+        }
+        
+        .insights-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .insight-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .insight-item i {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chaos-studio-container">
+        <!-- Enhanced Header Section with Enterprise Branding -->
+        <div class="chaos-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1><i class="fas fa-flask"></i> Chaos Engineering Studio</h1>
+                    <p class="header-subtitle">Enterprise Resilience Testing Platform | Build Confidence Through Controlled Failure</p>
+                    <div class="header-badges">
+                        <span class="enterprise-badge">
+                            <i class="fas fa-shield-alt"></i>
+                            Enterprise Ready
+                        </span>
+                        <span class="version-badge">
+                            <i class="fas fa-code-branch"></i>
+                            v2.1.0
+                        </span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="system-status" id="system-status">
+                        <div class="status-indicator" id="status-indicator">
+                            <div class="status-dot healthy"></div>
+                            <span class="status-text">All Systems Operational</span>
+                        </div>
+                        <div class="status-details">
+                            <div class="status-metric">
+                                <span class="metric-label">Uptime</span>
+                                <span class="metric-value" id="system-uptime">99.9%</span>
+                            </div>
+                            <div class="status-metric">
+                                <span class="metric-label">Last Check</span>
+                                <span class="metric-value" id="last-check-time">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-outline-light btn-sm" onclick="chaosStudio.showHelpDialog()">
+                            <i class="fas fa-question-circle"></i>
+                            Help
+                        </button>
+                        <button class="btn btn-danger emergency-stop" id="emergency-stop" style="display: none;">
+                            <i class="fas fa-stop"></i>
+                            Emergency Stop
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid">
+            <!-- Executive Summary Dashboard -->
+            <div class="executive-summary">
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <div class="summary-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="summary-content">
+                            <h4>System Resilience Score</h4>
+                            <div class="score-display">
+                                <span class="score-value">94</span>
+                                <span class="score-unit">/100</span>
+                            </div>
+                            <div class="score-trend">
+                                <i class="fas fa-arrow-up text-success"></i>
+                                <span>+3% from last week</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-card">
+                        <div class="summary-icon">
+                            <i class="fas fa-vials"></i>
+                        </div>
+                        <div class="summary-content">
+                            <h4>Experiments Completed</h4>
+                            <div class="score-display">
+                                <span class="score-value" id="total-experiments">156</span>
+                                <span class="score-unit">total</span>
+                            </div>
+                            <div class="score-trend">
+                                <i class="fas fa-calendar"></i>
+                                <span>12 this week</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-card">
+                        <div class="summary-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="summary-content">
+                            <h4>Mean Recovery Time</h4>
+                            <div class="score-display">
+                                <span class="score-value">2.3</span>
+                                <span class="score-unit">min</span>
+                            </div>
+                            <div class="score-trend">
+                                <i class="fas fa-arrow-down text-success"></i>
+                                <span>-15% improvement</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-card">
+                        <div class="summary-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="summary-content">
+                            <h4>Critical Issues Found</h4>
+                            <div class="score-display">
+                                <span class="score-value">2</span>
+                                <span class="score-unit">open</span>
+                            </div>
+                            <div class="score-trend">
+                                <i class="fas fa-arrow-down text-success"></i>
+                                <span>-5 resolved</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Start Guide -->
+            <div class="quick-start-section" id="quick-start">
+                <div class="quick-start-content">
+                    <div class="section-header">
+                        <h3><i class="fas fa-rocket"></i> Quick Start Guide</h3>
+                        <p class="section-description">New to chaos engineering? Follow our enterprise-proven methodology to build system resilience.</p>
+                    </div>
+                    
+                    <div class="quick-start-steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h5>Assess Current State</h5>
+                                <p>Review service health metrics and identify potential failure points in your architecture</p>
+                                <div class="step-action">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="document.getElementById('services-dashboard').scrollIntoView()">
+                                        View Services
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h5>Design Experiment</h5>
+                                <p>Choose an experiment type and configure parameters based on your hypothesis</p>
+                                <div class="step-action">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="document.getElementById('experiments-section').scrollIntoView()">
+                                        Browse Experiments
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h5>Execute & Monitor</h5>
+                                <p>Run controlled chaos experiments while monitoring system behavior and recovery patterns</p>
+                                <div class="step-action">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="chaosStudio.showTemplateSelector()">
+                                        Use Template
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h5>Analyze Results</h5>
+                                <p>Review experiment outcomes and implement improvements to strengthen system resilience</p>
+                                <div class="step-action">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="document.getElementById('history-section').scrollIntoView()">
+                                        View History
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-start-actions">
+                        <button class="btn btn-primary btn-lg" onclick="document.getElementById('experiments-section').scrollIntoView()">
+                            <i class="fas fa-play"></i>
+                            Start First Experiment
+                        </button>
+                        <button class="btn btn-link" onclick="chaosStudio.hideQuickStart()">
+                            <i class="fas fa-times"></i>
+                            Hide Guide
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Services Dashboard -->
+            <div class="services-dashboard" id="services-dashboard">
+                <div class="section-header">
+                    <h3><i class="fas fa-heartbeat"></i> Service Health Monitor</h3>
+                    <p class="section-description">Real-time monitoring of microservices health and performance metrics</p>
+                    <div class="section-actions">
+                        <button class="btn btn-outline-primary btn-sm" onclick="chaosStudio.refreshHealthStatus()">
+                            <i class="fas fa-sync-alt"></i>
+                            Refresh
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="chaosStudio.exportHealthReport()">
+                            <i class="fas fa-download"></i>
+                            Export Report
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="services-grid">
+                    <!-- Account Service -->
+                    <div class="service-card" id="account-service">
+                        <div class="service-header">
+                            <div class="service-icon">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <div class="service-info">
+                                <h4>Account Service</h4>
+                                <p class="service-endpoint">localhost:9090/api/accounts</p>
+                                <div class="service-tags">
+                                    <span class="service-tag">Core Service</span>
+                                    <span class="service-tag">High Priority</span>
+                                </div>
+                            </div>
+                            <div class="service-status">
+                                <div class="status-badge healthy" id="account-status-badge">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Healthy</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="service-metrics">
+                            <div class="metric-row">
+                                <div class="metric">
+                                    <span class="metric-label">Response Time</span>
+                                    <span class="metric-value" id="account-response-time">-- ms</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Success Rate</span>
+                                    <span class="metric-value" id="account-success-rate">--%</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Throughput</span>
+                                    <span class="metric-value" id="account-rps">--/min</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="service-chart">
+                            <canvas id="account-chart" height="80"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Portfolio Service -->
+                    <div class="service-card" id="portfolio-service">
+                        <div class="service-header">
+                            <div class="service-icon">
+                                <i class="fas fa-chart-pie"></i>
+                            </div>
+                            <div class="service-info">
+                                <h4>Portfolio Service</h4>
+                                <p class="service-endpoint">localhost:9091/api/portfolios</p>
+                                <div class="service-tags">
+                                    <span class="service-tag">Business Logic</span>
+                                    <span class="service-tag">Medium Priority</span>
+                                </div>
+                            </div>
+                            <div class="service-status">
+                                <div class="status-badge healthy" id="portfolio-status-badge">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Healthy</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="service-metrics">
+                            <div class="metric-row">
+                                <div class="metric">
+                                    <span class="metric-label">Response Time</span>
+                                    <span class="metric-value" id="portfolio-response-time">-- ms</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Success Rate</span>
+                                    <span class="metric-value" id="portfolio-success-rate">--%</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Throughput</span>
+                                    <span class="metric-value" id="portfolio-rps">--/min</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="service-chart">
+                            <canvas id="portfolio-chart" height="80"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Chaos Experiments Section -->
+            <div class="experiments-section" id="experiments-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-flask"></i> Chaos Experiments</h3>
+                    <p class="section-description">Choose from enterprise-grade chaos experiments designed to test and improve system resilience</p>
+                    <div class="section-actions">
+                        <button class="btn btn-outline-primary btn-sm" onclick="chaosStudio.showTemplateSelector()">
+                            <i class="fas fa-layer-group"></i>
+                            Templates
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="chaosStudio.showExperimentHistory()">
+                            <i class="fas fa-history"></i>
+                            History
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="experiments-grid">
+                    <!-- Latency Injection Experiment -->
+                    <div class="experiment-card" data-experiment="latency">
+                        <div class="experiment-header">
+                            <div class="experiment-icon latency">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="experiment-difficulty easy">BEGINNER</div>
+                        </div>
+                        <div class="experiment-content">
+                            <h4>Latency Injection</h4>
+                            <p class="experiment-description">
+                                Adds random delays (100ms-2000ms) to service responses to test timeout handling and retry mechanisms.
+                            </p>
+                            <div class="experiment-benefits">
+                                <h6>Tests:</h6>
+                                <ul>
+                                    <li>Timeout policies</li>
+                                    <li>Retry strategies</li>
+                                    <li>User experience under load</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="experiment-footer">
+                            <div class="experiment-settings">
+                                <label>Intensity: <span id="latency-intensity">25</span>%</label>
+                                <input type="range" id="latency-slider" min="10" max="50" value="25" class="form-range">
+                            </div>
+                            <button class="btn btn-warning experiment-btn" data-experiment="latency">
+                                <i class="fas fa-play me-2"></i>Run Latency Test
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Fault Injection Experiment -->
+                    <div class="experiment-card" data-experiment="fault">
+                        <div class="experiment-header">
+                            <div class="experiment-icon fault">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="experiment-difficulty medium">INTERMEDIATE</div>
+                        </div>
+                        <div class="experiment-content">
+                            <h4>Exception Injection</h4>
+                            <p class="experiment-description">
+                                Randomly throws exceptions and HTTP errors to simulate service failures and test error handling.
+                            </p>
+                            <div class="experiment-benefits">
+                                <h6>Tests:</h6>
+                                <ul>
+                                    <li>Exception handling</li>
+                                    <li>Circuit breaker patterns</li>
+                                    <li>Graceful degradation</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="experiment-footer">
+                            <div class="experiment-settings">
+                                <label>Intensity: <span id="fault-intensity">15</span>%</label>
+                                <input type="range" id="fault-slider" min="5" max="30" value="15" class="form-range">
+                            </div>
+                            <button class="btn btn-danger experiment-btn" data-experiment="fault">
+                                <i class="fas fa-play me-2"></i>Run Fault Test
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Circuit Breaker Test -->
+                    <div class="experiment-card" data-experiment="circuit-breaker">
+                        <div class="experiment-header">
+                            <div class="experiment-icon circuit">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="experiment-difficulty advanced">ADVANCED</div>
+                        </div>
+                        <div class="experiment-content">
+                            <h4>Circuit Breaker Test</h4>
+                            <p class="experiment-description">
+                                Rapidly triggers failures to open circuit breakers and test automatic recovery mechanisms.
+                            </p>
+                            <div class="experiment-benefits">
+                                <h6>Tests:</h6>
+                                <ul>
+                                    <li>Circuit breaker thresholds</li>
+                                    <li>Recovery time windows</li>
+                                    <li>Fallback mechanisms</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="experiment-footer">
+                            <div class="experiment-settings">
+                                <label>Burst Size: <span id="circuit-burst">50</span> requests</label>
+                                <input type="range" id="circuit-slider" min="20" max="100" value="50" class="form-range">
+                            </div>
+                            <button class="btn btn-info experiment-btn" data-experiment="circuit-breaker">
+                                <i class="fas fa-play me-2"></i>Test Circuit Breaker
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Load Test -->
+                    <div class="experiment-card" data-experiment="load">
+                        <div class="experiment-header">
+                            <div class="experiment-icon load">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <div class="experiment-difficulty medium">INTERMEDIATE</div>
+                        </div>
+                        <div class="experiment-content">
+                            <h4>Load Test</h4>
+                            <p class="experiment-description">
+                                Generates concurrent requests to test system performance under various load conditions.
+                            </p>
+                            <div class="experiment-benefits">
+                                <h6>Tests:</h6>
+                                <ul>
+                                    <li>Throughput limits</li>
+                                    <li>Resource utilization</li>
+                                    <li>Performance degradation</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="experiment-footer">
+                            <div class="experiment-settings">
+                                <label>Concurrent Users: <span id="load-users">20</span></label>
+                                <input type="range" id="load-slider" min="5" max="50" value="20" class="form-range">
+                            </div>
+                            <button class="btn btn-success experiment-btn" data-experiment="load">
+                                <i class="fas fa-play me-2"></i>Run Load Test
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Results Dashboard -->
+            <div class="results-dashboard" id="results-dashboard" style="display: none;">
+                <div class="results-header">
+                    <h3><i class="fas fa-chart-line me-2"></i>Experiment in Progress</h3>
+                    <div class="experiment-controls">
+                        <div class="experiment-timer">
+                            <span id="experiment-name">--</span> | Duration: <span id="experiment-duration">00:00</span>
+                        </div>
+                        <button class="btn btn-danger btn-sm" id="stop-experiment">
+                            <i class="fas fa-stop me-1"></i>Stop Experiment
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Experiment Explanation Panel -->
+                <div class="experiment-explanation" id="experiment-explanation">
+                    <div class="explanation-card">
+                        <div class="explanation-header">
+                            <h5><i class="fas fa-info-circle me-2"></i>What's Happening Now</h5>
+                            <div class="experiment-phase" id="experiment-phase">
+                                <span class="phase-indicator">Initializing</span>
+                            </div>
+                        </div>
+                        <div class="explanation-content">
+                            <div class="current-activity" id="current-activity">
+                                <strong>Current Activity:</strong> <span id="activity-description">Setting up experiment parameters...</span>
+                            </div>
+                            <div class="experiment-details" id="experiment-details">
+                                <!-- Dynamic content based on experiment type -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="results-content">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="chart-container">
+                                <div class="chart-header">
+                                    <h6>Real-time Performance Metrics</h6>
+                                </div>
+                                <canvas id="live-metrics-chart"></canvas>
+                            </div>
+                            
+                            <!-- Progress Indicators -->
+                            <div class="experiment-progress">
+                                <div class="progress-section">
+                                    <div class="progress-header">
+                                        <span>Experiment Progress</span>
+                                        <span id="progress-percentage">0%</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar" id="experiment-progress-bar" role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="milestone-indicators" id="milestone-indicators">
+                                    <div class="milestone" data-milestone="start">
+                                        <div class="milestone-dot active"></div>
+                                        <span>Start</span>
+                                    </div>
+                                    <div class="milestone" data-milestone="ramp-up">
+                                        <div class="milestone-dot"></div>
+                                        <span>Ramp Up</span>
+                                    </div>
+                                    <div class="milestone" data-milestone="steady-state">
+                                        <div class="milestone-dot"></div>
+                                        <span>Steady State</span>
+                                    </div>
+                                    <div class="milestone" data-milestone="recovery">
+                                        <div class="milestone-dot"></div>
+                                        <span>Recovery</span>
+                                    </div>
+                                    <div class="milestone" data-milestone="complete">
+                                        <div class="milestone-dot"></div>
+                                        <span>Complete</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="live-metrics">
+                                <div class="metric-card">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-check-circle text-success"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="live-success-rate">--%</div>
+                                        <div class="metric-label">Success Rate</div>
+                                        <div class="metric-trend" id="success-rate-trend"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="metric-card">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-clock text-warning"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="live-avg-response">-- ms</div>
+                                        <div class="metric-label">Avg Response Time</div>
+                                        <div class="metric-trend" id="response-time-trend"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="metric-card">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-bolt text-info"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="live-throughput">--/sec</div>
+                                        <div class="metric-label">Throughput</div>
+                                        <div class="metric-trend" id="throughput-trend"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="metric-card">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-shield-alt text-danger"></i>
+                                    </div>
+                                    <div class="metric-info">
+                                        <div class="metric-value" id="live-circuit-status">Closed</div>
+                                        <div class="metric-label">Circuit Breaker</div>
+                                        <div class="metric-trend" id="circuit-status-trend"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Key Insights Panel -->
+                            <div class="insights-panel">
+                                <h6><i class="fas fa-lightbulb me-2"></i>Key Insights</h6>
+                                <div class="insights-list" id="live-insights">
+                                    <div class="insight-item">
+                                        <i class="fas fa-info-circle text-info"></i>
+                                        <span>Monitoring system baseline performance...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Live Event Log -->
+                <div class="event-log">
+                    <div class="log-header">
+                        <h5><i class="fas fa-list me-2"></i>Live Event Log</h5>
+                        <div class="log-controls">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="chaosStudio.clearEventLog()">
+                                <i class="fas fa-trash"></i> Clear
+                            </button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="chaosStudio.exportEventLog()">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="log-container" id="live-log">
+                        <div class="log-entry info">
+                            <span class="log-timestamp">[00:00:00]</span>
+                            <span class="log-level">INFO</span>
+                            <span class="log-message">Experiment initialization started</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Experiment History -->
+            <div class="history-section" id="history-section">
+                <h3><i class="fas fa-history me-2"></i>Experiment History</h3>
+                <div class="history-table-container">
+                    <table class="table" id="history-table">
+                        <thead>
+                            <tr>
+                                <th>Experiment</th>
+                                <th>Type</th>
+                                <th>Duration</th>
+                                <th>Success Rate</th>
+                                <th>Avg Response</th>
+                                <th>Started</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody">
+                            <tr class="no-data">
+                                <td colspan="8" class="text-center">
+                                    <i class="fas fa-info-circle me-2"></i>No experiments run yet. Start your first experiment above!
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Chaos Studio JS -->
+    <script src="/js/chaos-studio.js"></script>
+    <script>
+        // Initialize the Chaos Studio when the page loads
+        let chaosStudio;
+        
+        // Create the instance immediately - the constructor will handle DOM ready state
+        console.log('🌟 Dashboard page loaded, creating Chaos Studio instance...');
+        chaosStudio = new ChaosStudio();
+        
+        // Make it globally available for onclick handlers
+        window.chaosStudio = chaosStudio;
+        
+        // Also ensure it's available when DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!window.chaosStudio) {
+                console.log('🌟 Creating Chaos Studio instance on DOM ready...');
+                chaosStudio = new ChaosStudio();
+                window.chaosStudio = chaosStudio;
+            }
+        });
+    </script>
+</body>
+</html>

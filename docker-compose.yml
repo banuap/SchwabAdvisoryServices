@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: schwab-postgres
+    environment:
+      - POSTGRES_DB=SchwabAdvisoryDB
+      - POSTGRES_USER=schwab_user
+      - POSTGRES_PASSWORD=SchwabStrong@Pass123
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - schwab-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U schwab_user -d SchwabAdvisoryDB"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Account Service
+  accountservice:
+    build:
+      context: .
+      dockerfile: src/Services/AccountService/Dockerfile
+    container_name: schwab-accountservice
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:9090
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=SchwabAdvisoryDB;Username=schwab_user;Password=SchwabStrong@Pass123;
+    ports:
+      - "9090:9090"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - schwab-network
+    restart: unless-stopped
+
+  # Portfolio Service
+  portfolioservice:
+    build:
+      context: .
+      dockerfile: src/Services/PortfolioService/Dockerfile
+    container_name: schwab-portfolioservice
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:9091
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=SchwabAdvisoryDB;Username=schwab_user;Password=SchwabStrong@Pass123;
+    ports:
+      - "9091:9091"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      accountservice:
+        condition: service_started
+    networks:
+      - schwab-network
+    restart: unless-stopped
+
+  # Web Frontend
+  webapp:
+    build:
+      context: .
+      dockerfile: src/WebApp/Dockerfile
+    container_name: schwab-webapp
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:9092
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=SchwabAdvisoryDB;Username=schwab_user;Password=SchwabStrong@Pass123;
+    ports:
+      - "9092:9092"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      accountservice:
+        condition: service_started
+      portfolioservice:
+        condition: service_started
+    networks:
+      - schwab-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  schwab-network:
+    driver: bridge

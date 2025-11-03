@@ -1,0 +1,6 @@
+@SchwabAdvisory.AccountService_HostAddress = http://localhost:5252
+
+GET {{SchwabAdvisory.AccountService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
